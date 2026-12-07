@@ -26,8 +26,11 @@ const float ENERGY_PRICE_PLN_PER_KWH = 1.15f;
 // Prog mocy [W], od ktorego zliczany jest czas pracy drukarki 3D
 const float ACTIVE_POWER_THRESHOLD_W = 5.0f;
 
-// Przycisk BOOT na plytce ESP32 (GPIO 0) - przytrzymanie 3 s zeruje licznik kWh i czas
+// Zerowanie licznika kWh i czasu pracy po przytrzymaniu przez 3 s:
+// - przycisk BOOT na plytce ESP32 (GPIO 0, stan niski)
+// - lub czujnik dotykowy TTP223B (GPIO 27, domyslnie stan wysoki po dotknieciu)
 #define RESET_BTN_PIN 0
+#define TOUCH_RESET_PIN 27
 const unsigned long RESET_HOLD_MS = 3000;
 const unsigned long UPDATE_INTERVAL_MS = 1000;
 const unsigned long NVS_SAVE_INTERVAL_MS = 120000UL;  // zapis czasu do flash co 2 min pracy
@@ -118,8 +121,12 @@ void drawMetric(int16_t x, int16_t y, float value, const char* fmt,
   drawField(x, y, buf, color);
 }
 
+bool isResetInputPressed() {
+  return digitalRead(RESET_BTN_PIN) == LOW || digitalRead(TOUCH_RESET_PIN) == HIGH;
+}
+
 bool handleEnergyResetButton(unsigned long now) {
-  if (digitalRead(RESET_BTN_PIN) == LOW) {
+  if (isResetInputPressed()) {
     if (!resetBtnActive) {
       resetBtnActive = true;
       resetPressedSinceMs = now;
@@ -158,6 +165,7 @@ bool handleEnergyResetButton(unsigned long now) {
 void setup() {
   Serial.begin(115200);
   pinMode(RESET_BTN_PIN, INPUT_PULLUP);
+  pinMode(TOUCH_RESET_PIN, INPUT_PULLDOWN);
 
   prefs.begin("licznik", false);
   activeSeconds = prefs.getULong("active_s", 0);
