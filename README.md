@@ -1,3 +1,4 @@
+<img width="2302" height="1629" alt="IMG_20261207_190704" src="https://github.com/user-attachments/assets/7cd4ab8d-ddb6-4258-84b7-6591d814b2d6" />
 # Licznik energii — ESP32 + PZEM-004T v3.0 + ILI9225 (2.2" 176×220)
 
 ## Wymagane biblioteki (Arduino IDE)
